@@ -75,7 +75,7 @@ body{display:flex;flex-direction:column;height:100dvh;padding:0}
 .banner{
   position:relative;height:36vh;min-height:170px;max-height:290px;
   overflow:hidden;background:var(--banner-bg);flex-shrink:0;
-  transition:background var(--t-slow) ease;
+  transition:none;
 }
 .banner__media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .banner::after{
@@ -122,7 +122,7 @@ body{display:flex;flex-direction:column;height:100dvh;padding:0}
 .month-title{
   position:absolute;bottom:14px;left:18px;z-index:3;
   font-size:26px;font-weight:500;color:var(--fg);letter-spacing:-.01em;
-  transition:color var(--t-slow) ease;
+  transition:none;
 }
 .memory-btn{
   position:absolute;bottom:14px;right:18px;
@@ -147,7 +147,7 @@ body{display:flex;flex-direction:column;height:100dvh;padding:0}
 }
 
 /* Days container — clips the slide animation */
-.days-clip{position:relative;overflow:hidden}
+.days-clip{position:relative;overflow:hidden;contain:layout style;}
 .days{
   display:grid;grid-template-columns:repeat(7,1fr);gap:2px;
   will-change:transform,opacity;
@@ -158,7 +158,7 @@ body{display:flex;flex-direction:column;height:100dvh;padding:0}
   aspect-ratio:1;display:flex;flex-direction:column;align-items:center;
   justify-content:center;font-size:13px;color:var(--fg);cursor:pointer;
   border-radius:50%;position:relative;user-select:none;
-  transition:background var(--t-fast),color var(--t-slow) ease;
+  transition:background var(--t-fast);
   gap:2px;
 }
 .day:hover{background:var(--s2)}
@@ -233,32 +233,29 @@ body{display:flex;flex-direction:column;height:100dvh;padding:0}
 .month-title__word{
   display:inline-flex;overflow:hidden;position:relative;
 }
+@keyframes charOutUp{from{transform:translateY(0);opacity:1}to{transform:translateY(-120%);opacity:0}}
+@keyframes charOutDown{from{transform:translateY(0);opacity:1}to{transform:translateY(120%);opacity:0}}
+@keyframes charInUp{from{transform:translateY(120%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes charInDown{from{transform:translateY(-120%);opacity:0}to{transform:translateY(0);opacity:1}}
 .month-title__char{
   display:inline-block;
-  transition:transform .38s cubic-bezier(.22,1,.36,1), opacity .32s ease;
   will-change:transform,opacity;
 }
 .month-title__char.out-up{
-  transform:translateY(-110%);opacity:0;
-  transition:transform .28s cubic-bezier(.4,0,1,1), opacity .22s ease;
+  animation:charOutUp .22s cubic-bezier(.4,0,1,1) both;
 }
 .month-title__char.out-down{
-  transform:translateY(110%);opacity:0;
-  transition:transform .28s cubic-bezier(.4,0,1,1), opacity .22s ease;
+  animation:charOutDown .22s cubic-bezier(.4,0,1,1) both;
 }
-.month-title__char.in-from-below{
-  transform:translateY(110%);opacity:0;
+.month-title__char.in-up{
+  animation:charInUp .32s cubic-bezier(.22,1,.36,1) both;
 }
-.month-title__char.in-from-above{
-  transform:translateY(-110%);opacity:0;
+.month-title__char.in-down{
+  animation:charInDown .32s cubic-bezier(.22,1,.36,1) both;
 }
 
 /* Weekday stagger */
-.weekday{opacity:0;animation:slideInFade .3s ease forwards}
-.weekday:nth-child(1){animation-delay:.02s}.weekday:nth-child(2){animation-delay:.04s}
-.weekday:nth-child(3){animation-delay:.06s}.weekday:nth-child(4){animation-delay:.08s}
-.weekday:nth-child(5){animation-delay:.10s}.weekday:nth-child(6){animation-delay:.12s}
-.weekday:nth-child(7){animation-delay:.14s}
+.weekday{opacity:1}
 
 /* ── EVENTS PANEL ── */
 .events-panel{
@@ -280,7 +277,7 @@ body{display:flex;flex-direction:column;height:100dvh;padding:0}
   padding:14px 16px;margin-bottom:10px;
   box-shadow:0 4px 24px rgba(0,0,0,.35),inset 0 1px 0 var(--b1);
   position:relative;overflow:hidden;
-  transition:background var(--t-slow),border-color var(--t-slow);
+  transition:none;
 }
 .ep-hero::before{
   content:'';position:absolute;top:0;left:10%;right:10%;
@@ -320,7 +317,7 @@ body{display:flex;flex-direction:column;height:100dvh;padding:0}
   border-radius:14px;cursor:pointer;overflow:hidden;
   animation:evIn .22s cubic-bezier(.22,1,.36,1) both;
   box-shadow:0 2px 12px rgba(0,0,0,.18);
-  transition:background var(--t-fast),transform var(--t-fast),border-color var(--t-slow);
+  transition:background var(--t-fast),transform var(--t-fast);
   will-change:transform;touch-action:pan-y;
 }
 .ev-card:active{transform:scale(.98);background:var(--s3)}
@@ -573,6 +570,39 @@ mark{background:transparent;color:var(--accent);font-weight:600}
   .topnav{padding:10px 12px}
 }
 @media(max-height:600px){.banner{height:22vh;min-height:120px}}
+
+  /* Compact grid */
+  .grid--compact .day{ aspect-ratio:unset; height:32px; }
+
+  /* Mood indicator */
+  .ep-hero__mood{
+    font-size:10px;color:var(--fg-mute);letter-spacing:.06em;margin-top:1px;
+    display:flex;align-items:center;gap:4px;
+  }
+  .ep-hero__mood svg{ opacity:.5; }
+
+  /* Upcoming strip — shows next 3 events across all days */
+  .upcoming-strip{
+    display:flex;gap:6px;padding:0 0 10px;overflow-x:auto;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .upcoming-strip::-webkit-scrollbar{display:none}
+  .upcoming-chip{
+    flex-shrink:0;background:var(--glass-row);border:1px solid var(--b1);
+    border-radius:10px;padding:8px 10px;min-width:100px;cursor:pointer;
+    transition:background var(--t-fast);
+  }
+  .upcoming-chip:hover{background:var(--s3)}
+  .upcoming-chip:active{transform:scale(.97)}
+  .upcoming-chip__date{font-size:10px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+  .upcoming-chip__title{font-size:12px;color:var(--fg);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+  .upcoming-chip__time{font-size:10px;color:var(--fg-mute);margin-top:2px}
+
+  /* Mini agenda view */
+  .agenda-day{padding:4px 0;border-bottom:1px solid var(--b1)}
+  .agenda-day:last-child{border-bottom:none}
+  .agenda-day__label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+
 </style>
 </head>
 <body>
@@ -645,6 +675,7 @@ mark{background:transparent;color:var(--accent);font-weight:600}
               <div class="ep-hero__label" id="ep-today-label">TODAY</div>
               <div class="ep-hero__day" id="ep-weekday">—</div>
               <div class="ep-hero__count" id="ep-count"></div>
+              <div class="ep-hero__mood" id="ep-mood"></div>
             </div>
           </div>
           <button class="ep-hero__add" id="btn-add-event" aria-label="Add event">+</button>
@@ -708,6 +739,10 @@ mark{background:transparent;color:var(--accent);font-weight:600}
       <div class="setting-row">
         <div class="setting-row__main"><div class="setting-row__label">Other-month days</div><div class="setting-row__hint">Show dim days from adjacent months</div></div>
         <button class="toggle" id="t-other" role="switch"></button>
+      </div>
+      <div class="setting-row">
+        <div class="setting-row__main"><div class="setting-row__label">Compact grid</div><div class="setting-row__hint">Tighter days for more events visible</div></div>
+        <button class="toggle" id="t-compact" role="switch"></button>
       </div>
     </div>
     <div class="settings-section">
@@ -811,6 +846,45 @@ const WDAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const CATS={'':{label:'',color:''},work:{label:'Work',color:'#5b8dd9'},personal:{label:'Personal',color:'#5ba87a'},health:{label:'Health',color:'#d97b5b'},social:{label:'Social',color:'#a05bd9'},travel:{label:'Travel',color:'#5bd9c7'}};
 const PRI_COLORS={low:'#4a7c4e',medium:'#7c6a2a',high:'#7c2a2a'};
 
+
+/* ── MOOD / TIME INDICATOR ── */
+const MOODS=[
+  {h:[5,8],   icon:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>', label:'dawn'},
+  {h:[8,12],  icon:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>', label:'morning'},
+  {h:[12,15], icon:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>', label:'midday'},
+  {h:[15,19], icon:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/></svg>', label:'afternoon'},
+  {h:[19,22], icon:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 18a5 5 0 0 0-10 0"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="4.22" y1="10.22" x2="5.64" y2="11.64"/><line x1="1" y1="18" x2="3" y2="18"/><line x1="21" y1="18" x2="23" y2="18"/><line x1="18.36" y1="11.64" x2="19.78" y2="10.22"/></svg>', label:'evening'},
+  {h:[22,24], icon:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>', label:'night'},
+  {h:[0,5],   icon:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>', label:'night'},
+];
+function getMood(){
+  const hr=new Date().getHours();
+  return MOODS.find(m=>hr>=m.h[0]&&hr<m.h[1])||MOODS[6];
+}
+function updateMood(){
+  const el=$('#ep-mood');if(!el)return;
+  const mood=getMood();
+  el.innerHTML=mood.icon+' '+mood.label;
+}
+
+/* ── UPCOMING STRIP ── */
+function renderUpcoming(){
+  // Find next 4 events from today across all dates
+  const today=new Date();today.setHours(0,0,0,0);
+  const todayKey=ymd(today);
+  const upcoming=[];
+  const sorted=Object.keys(state.events).filter(k=>k>=todayKey).sort();
+  for(const k of sorted){
+    const evs=state.events[k]||[];
+    for(const ev of evs){
+      upcoming.push({ev,key:k});
+      if(upcoming.length>=4)break;
+    }
+    if(upcoming.length>=4)break;
+  }
+  return upcoming;
+}
+
 /* ── STORAGE ── */
 const _mem={};
 const store={
@@ -829,7 +903,7 @@ const store={
 /* ── STATE ── */
 const state={
   banner:DEFAULT_BANNER,palette:'default',weekStart:0,timeFmt:'12',
-  showDots:true,showOther:true,moodFilter:'all',
+  showDots:true,showOther:true,compact:false,moodFilter:'all',
   viewYear:new Date().getFullYear(),viewMonth:new Date().getMonth(),
   selectedDate:ymd(new Date()),events:{}
 };
@@ -851,7 +925,7 @@ function fmt(t){
 
 /* ── PERSISTENCE ── */
 async function loadState(){
-  const keys=['banner','palette','weekStart','timeFmt','showDots','showOther','events'];
+  const keys=['banner','palette','weekStart','timeFmt','showDots','showOther','compact','events'];
   for(const k of keys){
     const v=await store.get('flux:'+k);
     if(v==null)continue;
@@ -877,7 +951,7 @@ function haptic(el){
 /* ── PALETTE ── */
 function applyPalette(){
   const p=state.palette||'default';
-  document.body.style.transition='background .5s ease,color .5s ease';
+  document.body.style.transition='background .6s ease';
   document.body.setAttribute('data-palette',p);
   setTimeout(()=>document.body.style.transition='',600);
 }
@@ -937,52 +1011,36 @@ let _currentTitle = '';
 function animateTitle(newText, dir){
   const el = $('#month-title');
   if(!el) return;
-
   const oldText = _currentTitle;
   _currentTitle = newText;
 
-  // First render — just set text with span chars, no animation
+  const fwd = dir === 'left';
+  const outClass = fwd ? 'out-up' : 'out-down';
+  const inClass  = fwd ? 'in-up'  : 'in-down';
+
   if(!oldText){
-    el.innerHTML = '';
-    newText.split('').forEach(ch => {
-      const s = document.createElement('span');
-      s.className = 'month-title__char';
-      s.textContent = ch === ' ' ? ' ' : ch;
-      el.appendChild(s);
-    });
+    // First render — no animation
+    el.innerHTML = newText.split('').map((ch,i) =>
+      `<span class="month-title__char">${ch===' '?'&nbsp;':ch}</span>`
+    ).join('');
     return;
   }
 
-  const oldChars = [...oldText];
-  const newChars = [...newText];
-  const goingForward = dir === 'left'; // next month = left = going forward
-
-  // Animate existing chars out
+  // Step 1: animate old chars out with CSS delay per char (no JS timers)
   const existing = el.querySelectorAll('.month-title__char');
-  existing.forEach((s, i) => {
-    const delay = i * 18;
-    setTimeout(() => {
-      s.classList.add(goingForward ? 'out-up' : 'out-down');
-    }, delay);
+  existing.forEach((s,i) => {
+    s.style.animationDelay = (i * 16) + 'ms';
+    s.classList.add(outClass);
   });
 
-  // After old chars are gone, swap to new
-  const outDuration = 220 + oldChars.length * 18;
-  setTimeout(() => {
-    el.innerHTML = '';
-    newChars.forEach((ch, i) => {
-      const s = document.createElement('span');
-      s.className = 'month-title__char ' + (goingForward ? 'in-from-below' : 'in-from-above');
-      s.textContent = ch === ' ' ? ' ' : ch;
-      el.appendChild(s);
-      // stagger each char in
-      const delay = i * 22;
-      setTimeout(() => {
-        s.style.transition = `transform .38s ${delay}ms cubic-bezier(.22,1,.36,1), opacity .32s ${delay}ms ease`;
-        s.classList.remove('in-from-below', 'in-from-above');
-      }, 20);
-    });
-  }, outDuration);
+  // Step 2: after the exit, swap in new chars — ONE setTimeout for the batch
+  const outDone = 220 + existing.length * 16;
+  setTimeout(()=>{
+    el.innerHTML = newText.split('').map((ch,i) => {
+      const delay = i * 20;
+      return `<span class="month-title__char ${inClass}" style="animation-delay:${delay}ms">${ch===' '?'&nbsp;':ch}</span>`;
+    }).join('');
+  }, outDone);
 }
 
 function renderMonth(dir){
@@ -995,6 +1053,7 @@ function renderMonth(dir){
   const newGrid=document.createElement('div');
   newGrid.className='days';
 
+  buildRecurCache(y, m);
   const first=new Date(y,m,1), last=new Date(y,m+1,0);
   const daysInMonth=last.getDate();
   const offset=(first.getDay()-state.weekStart+7)%7;
@@ -1028,38 +1087,55 @@ function renderMonth(dir){
     }
   }
 
-  // ── Slide animation ──
-  // Use stable #days-clip — never rely on #days which gets destroyed
+  // ── Slide animation — no layout thrash ──
   const clip=$('#days-clip');
   const oldGrid=clip.firstElementChild;
   const enterClass=dir==='left'?'enter-left':dir==='right'?'enter-right':'enter-fade';
 
   if(oldGrid && dir && dir!=='fade'){
-    // Slide old grid out simultaneously
+    // Lock clip height before going absolute so it doesn't collapse
+    const h=clip.offsetHeight;
+    clip.style.height=h+'px';
+    clip.style.position='relative';
+    clip.style.overflow='hidden';
+
+    // Mark old for exit
     const exitClass=dir==='left'?'exit-left':'exit-right';
+    oldGrid.style.position='absolute';
+    oldGrid.style.inset='0';
+    oldGrid.style.width='100%';
+    // Force reflow ONCE then add class
+    void oldGrid.offsetWidth;
     oldGrid.classList.add(exitClass);
-    setTimeout(()=>{ if(oldGrid.parentElement)oldGrid.remove(); }, 350);
-    // Position new grid absolutely during crossfade
+
+    // New grid enters
     newGrid.style.position='absolute';
     newGrid.style.inset='0';
     newGrid.style.width='100%';
-    clip.style.position='relative';
     newGrid.classList.add(enterClass);
     clip.appendChild(newGrid);
-    // After animation: reset to normal flow
-    setTimeout(()=>{
-      newGrid.classList.remove(enterClass);
+
+    // After animation completes, reset everything in one batch
+    const cleanup=()=>{
+      clip.innerHTML='';
       newGrid.style.position='';
       newGrid.style.inset='';
       newGrid.style.width='';
+      newGrid.classList.remove(enterClass);
+      clip.style.height='';
       clip.style.position='';
-    }, 360);
+      clip.style.overflow='';
+      clip.appendChild(newGrid);
+    };
+    setTimeout(cleanup, 340);
   } else {
-    // First render or fade — just swap
     clip.innerHTML='';
     newGrid.classList.add(enterClass);
     clip.appendChild(newGrid);
-    setTimeout(()=>newGrid.classList.remove(enterClass), 350);
+    // Use one rAF to remove class after browser paints
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      setTimeout(()=>newGrid.classList.remove(enterClass), 340);
+    }));
   }
 
   renderEventsPanel();
@@ -1096,17 +1172,31 @@ function dayCell(num,key,todayKey,other){
 }
 
 /* ── RECURRING ── */
-function hasRecurringOn(key){
-  const date=fromYmd(key);
-  for(const [k,evs] of Object.entries(state.events)){
-    for(const ev of evs){
-      if(!ev.recur||ev.recur==='')continue;
-      const orig=fromYmd(k);
-      if(isRecurringOn(ev,orig,date))return true;
+// Cache of recurring dates, rebuilt once per renderMonth
+let _recurCache = null;
+let _recurCacheMonth = '';
+
+function buildRecurCache(y, m){
+  const key = y+'-'+m;
+  if(_recurCache && _recurCacheMonth===key) return;
+  _recurCacheMonth = key;
+  _recurCache = new Set();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  for(let d=1; d<=daysInMonth; d++){
+    const date = new Date(y, m, d);
+    for(const [k,evs] of Object.entries(state.events)){
+      for(const ev of evs){
+        if(!ev.recur||ev.recur==='') continue;
+        const orig = fromYmd(k);
+        if(isRecurringOn(ev, orig, date)){
+          _recurCache.add(y+'-'+pad(m+1)+'-'+pad(d));
+          break;
+        }
+      }
     }
   }
-  return false;
 }
+function hasRecurringOn(key){ return _recurCache && _recurCache.has(key); }
 
 function isRecurringOn(ev,origDate,checkDate){
   if(checkDate<=origDate)return false;
@@ -1144,6 +1234,7 @@ function renderEventsPanel(){
   const isToday=key===todayKey;
   const evs=getEventsForDate(key);
 
+  updateMood();
   $('#ep-datenum').textContent=d.getDate();
   $('#ep-today-label').textContent=isToday?'TODAY':MONTHS[d.getMonth()].slice(0,3).toUpperCase();
   $('#ep-weekday').textContent=d.toLocaleDateString(undefined,{weekday:'long'});
@@ -1297,6 +1388,7 @@ async function saveEvent(){
   }else{
     state.events[k].push(evData);
   }
+  _recurCache=null;
   await save('events',state.events);
   haptic($('#btn-save'));
   closeModal('modal-event');
@@ -1416,6 +1508,7 @@ function openSettings(){syncSettings();renderBannerGrid();renderPaletteGrid();op
 function syncSettings(){
   setToggle($('#t-dots'),state.showDots);
   setToggle($('#t-other'),state.showOther);
+  setToggle($('#t-compact'),state.compact||false);
   syncCsel('csel-weekstart',String(state.weekStart));
   syncCsel('csel-timefmt',state.timeFmt);
   $$('.mood-tab').forEach(t=>t.classList.toggle('mood-tab--active',t.dataset.mood===state.moodFilter));
@@ -1528,6 +1621,7 @@ async function init(){
   await loadState();
   applyPalette();applyBanner(false);
   renderWeekdays();renderMonth('fade');
+  if(state.compact)$('.grid')?.classList.add('grid--compact');
   applyAdaptiveContrast();applyTimeTypo();
   setInterval(()=>{applyAdaptiveContrast();applyTimeTypo()},60000);
 
@@ -1554,6 +1648,10 @@ async function init(){
   // Settings
   bindToggle('#t-dots','showDots',renderMonth);
   bindToggle('#t-other','showOther',renderMonth);
+  bindToggle('#t-compact','compact',()=>{
+    const g=$('.grid');
+    if(g) g.classList.toggle('grid--compact', state.compact);
+  });
   initCsel('csel-weekstart',String(state.weekStart),async val=>{state.weekStart=parseInt(val,10);await save('weekStart',state.weekStart);renderWeekdays();renderMonth('fade')});
   initCsel('csel-timefmt',state.timeFmt,async val=>{state.timeFmt=val;await save('timeFmt',state.timeFmt);renderEventsPanel()});
 
